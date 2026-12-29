@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSA | Amharic ↔ Afaan Oromo NMT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #0b1626;
+            --ink-2: #12233b;
+            --line: rgba(255, 255, 255, 0.12);
+            --paper: #f7f5ef;
+            --text: #14213a;
+            --muted: #5b6678;
+            --green: #1e9a57;
+            --green-dark: #167a45;
+            --gold: #e9b93c;
+            --red: #d9453b;
+            --font: "Sora", "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            --font-geez: "Noto Sans Ethiopic", "Sora", system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font);
+            color: #ffffff;
+            padding: 40px 18px 28px;
+            background:
+                radial-gradient(900px 500px at 85% -10%, rgba(30, 154, 87, 0.28), transparent 60%),
+                radial-gradient(700px 480px at -5% 10%, rgba(233, 185, 60, 0.16), transparent 60%),
+                linear-gradient(180deg, var(--ink-2), var(--ink));
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: auto;
+        }
+
+        /* Ethiopian tricolor strip */
+        .flagbar {
+            display: flex;
+            height: 5px;
+            border-radius: 99px;
+            overflow: hidden;
+            width: 120px;
+            margin: 0 auto 28px;
+        }
+        .flagbar span:nth-child(1) { background: var(--green); flex: 1; }
+        .flagbar span:nth-child(2) { background: var(--gold); flex: 1; }
+        .flagbar span:nth-child(3) { background: var(--red); flex: 1; }
+
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        /* Logo: shown as the original image, no reshaping */
+        .logo {
+            display: inline-block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 130px;
+        }
+
+        h1 {
+            margin: 22px 0 10px;
+            font-family: var(--font-geez);
+            font-weight: 800;
+            font-size: clamp(34px, 7vw, 64px);
+            line-height: 1.1;
+            letter-spacing: -0.01em;
+        }
+
+        h1 .arrows {
+            color: var(--gold);
+            font-weight: 400;
+            padding: 0 0.15em;
+        }
+
+        .subtitle {
+            margin: 0 auto;
+            max-width: 560px;
+            color: #b9c4d6;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .subtitle strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Main panel */
+        .panel {
+            background: linear-gradient(180deg, #17304d, #112640);
+            color: #e8eef7;
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.45),
+                0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        .direction-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .direction-row label {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .select-wrap {
+            position: relative;
+            flex: 1;
+        }
+
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid #9fb4cc;
+            border-bottom: 2px solid #9fb4cc;
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0 0 10px;
+            color: #e8eef7;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 15px 16px;
+            border: 1.5px solid #2f5a82;
+            border-radius: 12px;
+            background: #1d4266;
+            color: #f2f6fb;
+            font-size: 16px;
+            font-family: var(--font-geez);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        select option {
+            background: #1d4266;
+            color: #f2f6fb;
+        }
+
+        textarea::placeholder {
+            color: #8fb0cf;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 44px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        textarea {
+            min-height: 260px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        select:focus-visible,
+        textarea:focus-visible,
+        button:focus-visible {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(233, 185, 60, 0.25);
+        }
+
+        /* Two columns: input | output */
+        .columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        textarea[readonly] {
+            background: #15462f;
+            border-style: dashed;
+            border-color: #2f9a63;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: var(--green);
+            color: white;
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--green-dark);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #8a94a4;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin: 16px 0 0;
+            min-height: 24px;
+            color: #b9c4d6;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #8d9ab0;
+            font-size: 13px;
+        }
+
+        @media (max-width: 760px) {
+            .columns {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            textarea {
+                min-height: 170px;
+            }
+
+            .direction-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div class="flagbar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+        <img
+            src="insa_logo.png"
+            alt="INSA logo"
+            class="logo"
+        >
+
+        <h1>አማርኛ <span class="arrows">⇄</span> Afaan Oromo</h1>
+
+        <p class="subtitle">
+            Bidirectional Neural Machine Translation<br>
+            Developed at <strong>Information Network Security Administration (INSA)</strong>
+        </p>
+    </header>
+
+    <main class="panel">
+
+        <div class="direction-row">
+            <label for="direction">Translation Direction</label>
+
+            <div class="select-wrap">
+                <select id="direction" onchange="updateLabels()">
+                    <option value="am_to_om">Amharic → Afaan Oromo</option>
+                    <option value="om_to_am">Afaan Oromo → Amharic</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="columns">
+
+            <section class="col">
+                <label for="sourceText" id="inputLabel">
+                    Enter Amharic Text
+                </label>
+
+                <textarea
+                    id="sourceText"
+                    placeholder="Write or paste Amharic text here..."
+                ></textarea>
+
+                <button id="translateButton" onclick="translateText()">
+                    Translate
+                </button>
+            </section>
+
+            <section class="col">
+                <label for="resultText" id="outputLabel">
+                    Afaan Oromo Translation
+                </label>
+
+                <textarea
+                    id="resultText"
+                    placeholder="Translation will appear here..."
+                    readonly
+                ></textarea>
+
+                <p class="status" id="status" aria-live="polite"></p>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        Bidirectional Amharic–Afaan Oromo Neural Machine Translation Project
+    </footer>
+
+</div>
+
+<script>
+    const API_BASE_URL = "";
+
+    function updateLabels() {
+        const direction = document.getElementById("direction").value;
+
+        if (direction === "am_to_om") {
+            document.getElementById("inputLabel").textContent =
+                "Enter Amharic Text";
+
+            document.getElementById("outputLabel").textContent =
+                "Afaan Oromo Translation";
+
+            document.getElementById("sourceText").placeholder =
+                "Write or paste Amharic text here...";
+        } else {
+            document.getElementById("inputLabel").textContent =
+                "Enter Afaan Oromo Text";
+
+            document.getElementById("outputLabel").textContent =
+                "Amharic Translation";
+
+            document.getElementById("sourceText").placeholder =
+                "Write or paste Afaan Oromo text here...";
+        }
+
+        document.getElementById("resultText").value = "";
+        document.getElementById("status").textContent = "";
+    }
+
+    async function translateText() {
+        const text = document.getElementById("sourceText").value.trim();
+        const direction = document.getElementById("direction").value;
+        const button = document.getElementById("translateButton");
+        const status = document.getElementById("status");
+        const result = document.getElementById("resultText");
+
+        if (!text) {
+            status.textContent = "Please enter text to translate.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Translating...";
+        status.textContent = "Sending request to the translation API...";
+        result.value = "";
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/translate`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        direction: direction
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Translation request failed.");
+            }
+
+            result.value = data.translation;
+            status.textContent = "Translation completed.";
+
+        } catch (error) {
+            status.textContent = "Error: " + error.message;
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Translate";
+        }
+    }
+</script>
+
+</body>
+</html>

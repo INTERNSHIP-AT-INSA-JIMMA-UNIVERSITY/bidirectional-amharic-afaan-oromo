@@ -1,0 +1,86 @@
+================================================================================
+BIDIRECTIONAL AMHARIC-AFAAN OROMO DATASET ANALYSIS
+================================================================================
+
+Generated: 2026-12-12 09:30:08
+Total parallel pairs: 177,771
+Actual domain labels: 20
+
+================================================================================
+DATA QUALITY SUMMARY
+================================================================================
+Total rows                              : 177,771
+Missing Amharic                         : 0
+Missing Afaan Oromo                     : 0
+Missing domain                          : 0
+Empty Amharic                           : 0
+Empty Afaan Oromo                       : 0
+Duplicate parallel pairs                : 0
+Duplicate Amharic sentences             : 6,622
+Duplicate Afaan Oromo sentences         : 6,837
+
+================================================================================
+DOMAIN DISTRIBUTION
+================================================================================
+General                                     138,450 (77.88%)
+Religion_and_Spirituality                     4,836 (2.72%)
+Business_Trade_and_Economy                    4,615 (2.60%)
+Education_and_Research                        3,747 (2.11%)
+Health_and_Medicine                           3,719 (2.09%)
+Food_and_Nutrition                            3,323 (1.87%)
+Family_and_Social_Life                        2,802 (1.58%)
+Transportation                                2,692 (1.51%)
+Infrastructure_and_Energy                     1,760 (0.99%)
+Government_and_Administration                 1,596 (0.90%)
+Culture_History_and_Heritage                  1,516 (0.85%)
+Law_and_Justice                               1,470 (0.83%)
+Environment_and_Climate                       1,454 (0.82%)
+Agriculture_and_Livestock                     1,167 (0.66%)
+Security_and_Peace                            1,038 (0.58%)
+Science_and_Technology                          887 (0.50%)
+Media_and_Communication                         842 (0.47%)
+Politics_and_Civic_Affairs                      825 (0.46%)
+Sports_and_Recreation                           608 (0.34%)
+Water_Sanitation_and_Hygiene                    424 (0.24%)
+
+================================================================================
+LANGUAGE STATISTICS
+================================================================================
+Amharic average characters              : 27.03
+Afaan Oromo average characters          : 49.41
+Amharic average words                   : 5.45
+Afaan Oromo average words               : 6.85
+Amharic maximum characters              : 578.00
+Afaan Oromo maximum characters          : 597.00
+Amharic maximum words                   : 114.00
+Afaan Oromo maximum words               : 82.00
+
+================================================================================
+DOMAIN CHARACTERISTICS
+================================================================================
+
+                       domain  sentence_pairs  amharic_avg_characters  oromo_avg_characters  amharic_avg_words  oromo_avg_words
+                      General          138450                   23.24                 42.59               4.74             6.04
+    Religion_and_Spirituality            4836                   53.98                102.19              10.10            13.97
+   Business_Trade_and_Economy            4615                   34.40                 62.43               6.98             8.31
+       Education_and_Research            3747                   36.09                 64.81               7.07             8.45
+          Health_and_Medicine            3719                   57.52                 99.50              11.03            12.59
+           Food_and_Nutrition            3323                   26.08                 49.08               5.56             6.85
+       Family_and_Social_Life            2802                   28.97                 54.49               6.12             7.56
+               Transportation            2692                   27.11                 52.27               5.56             6.79
+    Infrastructure_and_Energy            1760                   33.93                 59.17               6.82             8.04
+Government_and_Administration            1596                   67.11                119.85              12.67            14.79
+ Culture_History_and_Heritage            1516                   34.58                 62.91               7.07             8.35
+              Law_and_Justice            1470                   39.90                 73.60               7.93             9.90
+      Environment_and_Climate            1454                   37.15                 62.87               7.55             8.56
+    Agriculture_and_Livestock            1167                   38.82                 70.91               7.75             9.49
+           Security_and_Peace            1038                   41.35                 76.63               8.15             9.94
+       Science_and_Technology             887                   57.71                 98.18              10.91            12.15
+      Media_and_Communication             842                   33.40                 60.61               6.67             7.96
+   Politics_and_Civic_Affairs             825                   36.19                 68.67               7.13             8.99
+        Sports_and_Recreation             608                   46.78                 85.66               9.36            10.82
+ Water_Sanitation_and_Hygiene             424                   47.10                 83.50               9.38            10.85
+
+================================================================================
+END OF REPORT
+================================================================================

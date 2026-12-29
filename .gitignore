@@ -1,0 +1,54 @@
+
+# Python virtual environments
+venv/
+env/
+.venv/
+.venv-1/
+.venv-2/
+api/.venv-314/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# IDE
+.idea/
+.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated figures and temporary files
+figures/
+.cache/
+
+# Logs
+*.log
+logs/
+# Dataset files
+data/processed/
+data/splits/
+data/removed/
+
+# Local database
+database/*.db
+database/*.sqlite3
+
+# Duplicate Kaggle datasets
+kaggle_package_build/data/
+
+# Large archive
+AM_OR_BIDIRECTIONAL_KAGGLE.zip
+
+# Training corpus
+tokenizer/bidirectional_train_corpus.txt

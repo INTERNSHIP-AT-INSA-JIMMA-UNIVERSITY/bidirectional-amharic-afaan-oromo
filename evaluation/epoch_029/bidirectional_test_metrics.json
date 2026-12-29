@@ -1,0 +1,30 @@
+{
+    "evaluation_date": "2026-12-15T06:44:39",
+    "evaluated_examples": 35472,
+    "overall": {
+        "examples": 35472,
+        "bleu": 23.96302003802499,
+        "chrf": 48.43603207589936,
+        "loss": 2.3110119966566027,
+        "perplexity": 10.08462509961902,
+        "evaluated_tokens": 426348
+    },
+    "per_direction": {
+        "am_to_om": {
+            "examples": 17736,
+            "bleu": 27.131651299559696,
+            "chrf": 53.2421459573865,
+            "loss": 2.320574616977181,
+            "perplexity": 10.181523101531521,
+            "evaluated_tokens": 224573
+        },
+        "om_to_am": {
+            "examples": 17736,
+            "bleu": 18.82741829676556,
+            "chrf": 38.66760511426606,
+            "loss": 2.3003689213845013,
+            "perplexity": 9.977862822856714,
+            "evaluated_tokens": 201775
+        }
+    }
+}

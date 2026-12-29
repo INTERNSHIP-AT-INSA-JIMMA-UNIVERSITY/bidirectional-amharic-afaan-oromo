@@ -1,0 +1,54 @@
+===========================================================================
+BIDIRECTIONAL AMHARIC-AFAAN OROMO EDA REPORT
+===========================================================================
+
+Generated: 2026-12-12 09:42:22
+Total parallel pairs: 177,771
+Number of domains: 20
+
+AMHARIC STATISTICS
+--------------------------------------------------
+Average characters: 27.03
+Average words: 5.45
+Maximum characters: 578
+Maximum words: 114
+
+AFAAN OROMO STATISTICS
+--------------------------------------------------
+Average characters: 49.41
+Average words: 6.85
+Maximum characters: 597
+Maximum words: 82
+
+LENGTH RATIOS
+--------------------------------------------------
+Average character ratio: 1.901
+Average word ratio: 1.339
+
+DOMAIN STATISTICS
+---------------------------------------------------------------------------
+                       domain  sentence_pairs  amharic_avg_chars  oromo_avg_chars  amharic_avg_words  oromo_avg_words  amharic_max_chars  oromo_max_chars  amharic_max_words  oromo_max_words
+                      General          138450              23.24            42.59               4.74             6.04                491              597                 91               81
+    Religion_and_Spirituality            4836              53.98           102.19              10.10            13.97                439              593                 82               79
+   Business_Trade_and_Economy            4615              34.40            62.43               6.98             8.31                363              584                 64               65
+       Education_and_Research            3747              36.09            64.81               7.07             8.45                369              596                 72               71
+          Health_and_Medicine            3719              57.52            99.50              11.03            12.59                377              588                 70               82
+           Food_and_Nutrition            3323              26.08            49.08               5.56             6.85                426              582                 82               80
+       Family_and_Social_Life            2802              28.97            54.49               6.12             7.56                327              538                 64               71
+               Transportation            2692              27.11            52.27               5.56             6.79                322              591                 56               79
+    Infrastructure_and_Energy            1760              33.93            59.17               6.82             8.04                362              429                 66               54
+Government_and_Administration            1596              67.11           119.85              12.67            14.79                446              590                 77               74
+ Culture_History_and_Heritage            1516              34.58            62.91               7.07             8.35                409              559                 80               73
+              Law_and_Justice            1470              39.90            73.60               7.93             9.90                566              571                103               75
+      Environment_and_Climate            1454              37.15            62.87               7.55             8.56                578              537                114               67
+    Agriculture_and_Livestock            1167              38.82            70.91               7.75             9.49                346              562                 69               71
+           Security_and_Peace            1038              41.35            76.63               8.15             9.94                428              546                 81               71
+       Science_and_Technology             887              57.71            98.18              10.91            12.15                533              583                 97               75
+      Media_and_Communication             842              33.40            60.61               6.67             7.96                323              463                 62               58
+   Politics_and_Civic_Affairs             825              36.19            68.67               7.13             8.99                243              409                 42               48
+        Sports_and_Recreation             608              46.78            85.66               9.36            10.82                340              537                 58               62
+ Water_Sanitation_and_Hygiene             424              47.10            83.50               9.38            10.85                308              552                 56               65
+
+===========================================================================
+END OF EDA REPORT
+===========================================================================

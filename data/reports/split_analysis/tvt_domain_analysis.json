@@ -1,0 +1,180 @@
+{
+    "project": "Amharic-Afaan Oromo Bidirectional Translation",
+    "analysis": "Domain distribution across original parallel-pair splits",
+    "total_pairs": 177771,
+    "split_sizes": [
+        {
+            "Split": "Train",
+            "Sentence_Pairs": 142288,
+            "Percentage": 80.04005152696446
+        },
+        {
+            "Split": "Validation",
+            "Sentence_Pairs": 17747,
+            "Percentage": 9.983068104471483
+        },
+        {
+            "Split": "Test",
+            "Sentence_Pairs": 17736,
+            "Percentage": 9.976880368564052
+        }
+    ],
+    "chi_square": {
+        "chi_square": 61.87621087565067,
+        "p_value": 0.008515131371952159,
+        "degrees_of_freedom": 38,
+        "cramers_v": 0.01319217488188057,
+        "minimum_expected_frequency": 42.30197276271158
+    },
+    "jensen_shannon_distances": {
+        "Train": {
+            "Train": 0.0,
+            "Validation": 0.019267775758368137,
+            "Test": 0.018026632277097648
+        },
+        "Validation": {
+            "Train": 0.019267775758368137,
+            "Validation": 0.0,
+            "Test": 0.025342222635273214
+        },
+        "Test": {
+            "Train": 0.018026632277097648,
+            "Validation": 0.025342222635273214,
+            "Test": 0.0
+        }
+    },
+    "domain_distribution": {
+        "Train_count": {
+            "Agriculture_and_Livestock": 913,
+            "Business_Trade_and_Economy": 3652,
+            "Culture_History_and_Heritage": 1225,
+            "Education_and_Research": 2972,
+            "Environment_and_Climate": 1159,
+            "Family_and_Social_Life": 2249,
+            "Food_and_Nutrition": 2671,
+            "General": 110918,
+            "Government_and_Administration": 1255,
+            "Health_and_Medicine": 2960,
+            "Infrastructure_and_Energy": 1387,
+            "Law_and_Justice": 1166,
+            "Media_and_Communication": 691,
+            "Politics_and_Civic_Affairs": 657,
+            "Religion_and_Spirituality": 3948,
+            "Science_and_Technology": 720,
+            "Security_and_Peace": 806,
+            "Sports_and_Recreation": 478,
+            "Transportation": 2121,
+            "Water_Sanitation_and_Hygiene": 340
+        },
+        "Train_percentage": {
+            "Agriculture_and_Livestock": 0.641656358933993,
+            "Business_Trade_and_Economy": 2.566625435735972,
+            "Culture_History_and_Heritage": 0.8609299449004836,
+            "Education_and_Research": 2.088721466321826,
+            "Environment_and_Climate": 0.8145451478691106,
+            "Family_and_Social_Life": 1.5805970988417857,
+            "Food_and_Nutrition": 1.8771786798605645,
+            "General": 77.95316541099741,
+            "Government_and_Administration": 0.8820139435511076,
+            "Health_and_Medicine": 2.0802878668615765,
+            "Infrastructure_and_Energy": 0.9747835376138535,
+            "Law_and_Justice": 0.8194647475542561,
+            "Media_and_Communication": 0.48563476891937474,
+            "Politics_and_Civic_Affairs": 0.4617395704486675,
+            "Religion_and_Spirituality": 2.7746542224221296,
+            "Science_and_Technology": 0.5060159676149781,
+            "Security_and_Peace": 0.5664567637467671,
+            "Sports_and_Recreation": 0.3359383784999438,
+            "Transportation": 1.4906387045991227,
+            "Water_Sanitation_and_Hygiene": 0.23895198470707296
+        },
+        "Validation_count": {
+            "Agriculture_and_Livestock": 125,
+            "Business_Trade_and_Economy": 518,
+            "Culture_History_and_Heritage": 159,
+            "Education_and_Research": 364,
+            "Environment_and_Climate": 151,
+            "Family_and_Social_Life": 280,
+            "Food_and_Nutrition": 332,
+            "General": 13659,
+            "Government_and_Administration": 185,
+            "Health_and_Medicine": 372,
+            "Infrastructure_and_Energy": 201,
+            "Law_and_Justice": 144,
+            "Media_and_Communication": 74,
+            "Politics_and_Civic_Affairs": 97,
+            "Religion_and_Spirituality": 462,
+            "Science_and_Technology": 91,
+            "Security_and_Peace": 119,
+            "Sports_and_Recreation": 67,
+            "Transportation": 295,
+            "Water_Sanitation_and_Hygiene": 52
+        },
+        "Validation_percentage": {
+            "Agriculture_and_Livestock": 0.7043443962359835,
+            "Business_Trade_and_Economy": 2.9188031780019155,
+            "Culture_History_and_Heritage": 0.8959260720121711,
+            "Education_and_Research": 2.051050881839184,
+            "Environment_and_Climate": 0.8508480306530681,
+            "Family_and_Social_Life": 1.5777314475686033,
+            "Food_and_Nutrition": 1.8707387164027725,
+            "General": 76.96512086549839,
+            "Government_and_Administration": 1.0424297064292556,
+            "Health_and_Medicine": 2.096128923198287,
+            "Infrastructure_and_Energy": 1.1325857891474616,
+            "Law_and_Justice": 0.811404744463853,
+            "Media_and_Communication": 0.41697188257170226,
+            "Politics_and_Civic_Affairs": 0.5465712514791232,
+            "Religion_and_Spirituality": 2.603256888488195,
+            "Science_and_Technology": 0.512762720459796,
+            "Security_and_Peace": 0.6705358652166563,
+            "Sports_and_Recreation": 0.37752859638248715,
+            "Transportation": 1.6622527751169212,
+            "Water_Sanitation_and_Hygiene": 0.29300726883416917
+        },
+        "Test_count": {
+            "Agriculture_and_Livestock": 129,
+            "Business_Trade_and_Economy": 445,
+            "Culture_History_and_Heritage": 132,
+            "Education_and_Research": 411,
+            "Environment_and_Climate": 144,
+            "Family_and_Social_Life": 273,
+            "Food_and_Nutrition": 320,
+            "General": 13873,
+            "Government_and_Administration": 156,
+            "Health_and_Medicine": 387,
+            "Infrastructure_and_Energy": 172,
+            "Law_and_Justice": 160,
+            "Media_and_Communication": 77,
+            "Politics_and_Civic_Affairs": 71,
+            "Religion_and_Spirituality": 426,
+            "Science_and_Technology": 76,
+            "Security_and_Peace": 113,
+            "Sports_and_Recreation": 63,
+            "Transportation": 276,
+            "Water_Sanitation_and_Hygiene": 32
+        },
+        "Test_percentage": {
+            "Agriculture_and_Livestock": 0.7273342354533153,
+            "Business_Trade_and_Economy": 2.509021199819576,
+            "Culture_History_and_Heritage": 0.7442489851150204,
+            "Education_and_Research": 2.3173207036535857,
+            "Environment_and_Climate": 0.8119079837618403,
+            "Family_and_Social_Life": 1.5392422192151556,
+            "Food_and_Nutrition": 1.8042399639152007,
+            "General": 78.21944068561119,
+            "Government_and_Administration": 0.8795669824086604,
+            "Health_and_Medicine": 2.182002706359946,
+            "Infrastructure_and_Energy": 0.9697789806044204,
+            "Law_and_Justice": 0.9021199819576003,
+            "Media_and_Communication": 0.43414524131709514,
+            "Politics_and_Civic_Affairs": 0.4003157419936852,
+            "Religion_and_Spirituality": 2.401894451962111,
+            "Science_and_Technology": 0.4285069914298602,
+            "Security_and_Peace": 0.6371222372575552,
+            "Sports_and_Recreation": 0.35520974289580515,
+            "Transportation": 1.5561569688768606,
+            "Water_Sanitation_and_Hygiene": 0.18042399639152007
+        }
+    }
+}
