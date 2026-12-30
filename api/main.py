@@ -123,6 +123,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://localhost:5173",
+        "https://bidirectional-amharic-afaan-oromo-f.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
@@ -257,41 +258,17 @@ def translate(
 def translation_history(
     limit: int = Query(default=10, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-
-    try:
-        records = get_translation_history(
-            db=db,
-            limit=limit,
-            offset=offset,
-        )
-
-        return {
-            "items": [
-                {
-                    "id": record.id,
-                    "source_text": record.source_text,
-                    "translated_text": record.translated_text,
-                    "direction": record.direction,
-                    "created_at": (
-                        record.created_at.isoformat()
-                        if record.created_at else None
-                    ),
-                }
-                for record in records
-            ],
-            "limit": limit,
-            "offset": offset,
-        }
-
-    except Exception as exc:
-        logger.exception("Could not retrieve translation history.")
-        raise HTTPException(
-            status_code=500,
-            detail="Could not retrieve translation history.",
-        ) from exc
-
+    """
+    Public history is temporarily disabled.
+    Authentication and user-specific history will be added later.
+    """
+    return {
+        "items": [],
+        "limit": limit,
+        "offset": offset,
+        "total": 0,
+    }
 
 # ============================================================
 # 12. RUN APPLICATION
