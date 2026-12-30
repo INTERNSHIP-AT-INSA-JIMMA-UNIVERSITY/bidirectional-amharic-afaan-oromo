@@ -1,0 +1,30 @@
+{
+    "project": "Amharic-Afaan Oromo Bidirectional NMT",
+    "task": "bidirectional",
+    "tokenizer_type": "SentencePiece",
+    "model_type": "unigram",
+    "vocabulary_size_requested": 10000,
+    "vocabulary_size_actual": 10000,
+    "character_coverage": 0.9995,
+    "training_data": "D:\\INSA_JU_INTERNSHIPH_PROJECT\\AM-OR-BIDIRECTIONAL\\data\\splits\\train.csv",
+    "corpus_file": "D:\\INSA_JU_INTERNSHIPH_PROJECT\\AM-OR-BIDIRECTIONAL\\tokenizer\\bidirectional_train_corpus.txt",
+    "training_data_policy": "Training split only; validation and test excluded.",
+    "direction_tokens": [
+        "<2om>",
+        "<2am>"
+    ],
+    "special_token_ids": {
+        "pad_id": 0,
+        "unk_id": 1,
+        "bos_id": 2,
+        "eos_id": 3,
+        "am_to_om_id": 4,
+        "om_to_am_id": 5
+    },
+    "corpus_statistics": {
+        "training_pairs": 189074,
+        "amharic_sentences": 189074,
+        "oromo_sentences": 189074,
+        "corpus_sentences": 378148
+    }
+}
