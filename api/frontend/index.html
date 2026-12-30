@@ -1,445 +1,678 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>INSA | Amharic ↔ Afaan Oromo NMT</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>INSA | Amharic ↔ Afaan Oromo Translator</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        :root {
-            --ink: #0b1626;
-            --ink-2: #12233b;
-            --line: rgba(255, 255, 255, 0.12);
-            --paper: #f7f5ef;
-            --text: #14213a;
-            --muted: #5b6678;
-            --green: #1e9a57;
-            --green-dark: #167a45;
-            --gold: #e9b93c;
-            --red: #d9453b;
-            --font: "Sora", "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-            --font-geez: "Noto Sans Ethiopic", "Sora", system-ui, sans-serif;
-        }
+  <style>
+    :root {
+      --green: #16864b;
+      --green-dark: #106b3b;
+      --ink: #182536;
+      --muted: #718096;
+      --line: #e5eaf0;
+      --surface: #ffffff;
+      --background: #f6f8fb;
+      --font: "DM Sans", "Noto Sans Ethiopic", sans-serif;
+    }
 
-        * {
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: var(--font);
-            color: #ffffff;
-            padding: 40px 18px 28px;
-            background:
-                radial-gradient(900px 500px at 85% -10%, rgba(30, 154, 87, 0.28), transparent 60%),
-                radial-gradient(700px 480px at -5% 10%, rgba(233, 185, 60, 0.16), transparent 60%),
-                linear-gradient(180deg, var(--ink-2), var(--ink));
-            background-attachment: fixed;
-        }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font-family: var(--font);
+      min-height: 100vh;
+    }
 
-        .container {
-            max-width: 1040px;
-            margin: auto;
-        }
+    .topline {
+      height: 5px;
+      background: linear-gradient(90deg, #16864b 0 33.33%, #e9b93c 33.33% 66.66%, #d9453b 66.66%);
+    }
 
-        /* Ethiopian tricolor strip */
-        .flagbar {
-            display: flex;
-            height: 5px;
-            border-radius: 99px;
-            overflow: hidden;
-            width: 120px;
-            margin: 0 auto 28px;
-        }
-        .flagbar span:nth-child(1) { background: var(--green); flex: 1; }
-        .flagbar span:nth-child(2) { background: var(--gold); flex: 1; }
-        .flagbar span:nth-child(3) { background: var(--red); flex: 1; }
+    .container {
+      max-width: 1120px;
+      margin: auto;
+      padding: 28px 22px 50px;
+    }
 
-        header {
-            text-align: center;
-            margin-bottom: 36px;
-        }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 8px 0 32px;
+      border-bottom: 1px solid var(--line);
+    }
 
-        /* Logo: shown as the original image, no reshaping */
-        .logo {
-            display: inline-block;
-            width: auto;
-            height: auto;
-            max-width: 100%;
-            max-height: 130px;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-        h1 {
-            margin: 22px 0 10px;
-            font-family: var(--font-geez);
-            font-weight: 800;
-            font-size: clamp(34px, 7vw, 64px);
-            line-height: 1.1;
-            letter-spacing: -0.01em;
-        }
+    .logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+    }
 
-        h1 .arrows {
-            color: var(--gold);
-            font-weight: 400;
-            padding: 0 0.15em;
-        }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
 
-        .subtitle {
-            margin: 0 auto;
-            max-width: 560px;
-            color: #b9c4d6;
-            line-height: 1.7;
-            font-size: 15px;
-        }
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
 
-        .subtitle strong {
-            color: #ffffff;
-            font-weight: 600;
-        }
+    .header-tag {
+      color: var(--green-dark);
+      background: #eaf6ef;
+      padding: 9px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
-        /* Main panel */
-        .panel {
-            background: linear-gradient(180deg, #17304d, #112640);
-            color: #e8eef7;
-            border-radius: 22px;
-            padding: 26px;
-            box-shadow:
-                0 30px 70px rgba(0, 0, 0, 0.45),
-                0 0 0 1px rgba(255, 255, 255, 0.06);
-        }
+    .hero {
+      text-align: center;
+      padding: 48px 12px 32px;
+    }
 
-        .direction-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding-bottom: 20px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-        }
+    .eyebrow {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
 
-        .direction-row label {
-            margin: 0;
-            white-space: nowrap;
-        }
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.2;
+      letter-spacing: -1.8px;
+    }
 
-        .select-wrap {
-            position: relative;
-            flex: 1;
-        }
+    h1 span { color: var(--green); }
 
-        .select-wrap::after {
-            content: "";
-            position: absolute;
-            right: 18px;
-            top: 50%;
-            width: 8px;
-            height: 8px;
-            border-right: 2px solid #9fb4cc;
-            border-bottom: 2px solid #9fb4cc;
-            transform: translateY(-70%) rotate(45deg);
-            pointer-events: none;
-        }
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
 
-        label {
-            display: block;
-            font-weight: 600;
-            font-size: 14px;
-            margin: 0 0 10px;
-            color: #e8eef7;
-        }
+    .translator {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 25px;
+      box-shadow: 0 12px 40px rgba(24, 37, 54, .055);
+    }
 
-        select, textarea {
-            width: 100%;
-            padding: 15px 16px;
-            border: 1.5px solid #2f5a82;
-            border-radius: 12px;
-            background: #1d4266;
-            color: #f2f6fb;
-            font-size: 16px;
-            font-family: var(--font-geez);
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
+    .language-bar {
+      display: grid;
+      grid-template-columns: 1fr 54px 1fr;
+      align-items: center;
+      gap: 12px;
+      max-width: 700px;
+      margin: 0 auto 25px;
+    }
 
-        select option {
-            background: #1d4266;
-            color: #f2f6fb;
-        }
+    .language {
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      background: #f9fbfd;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: center;
+      font-size: 14px;
+    }
 
-        textarea::placeholder {
-            color: #8fb0cf;
-        }
+    .swap {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid #dcebe2;
+      background: #eff8f2;
+      color: var(--green);
+      font-size: 22px;
+      cursor: pointer;
+      margin: 0 auto;
+    }
 
-        select {
-            appearance: none;
-            -webkit-appearance: none;
-            padding-right: 44px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+    .swap:hover { background: #e1f2e7; }
 
-        textarea {
-            min-height: 260px;
-            resize: vertical;
-            line-height: 1.7;
-        }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
 
-        select:focus-visible,
-        textarea:focus-visible,
-        button:focus-visible {
-            outline: none;
-            border-color: var(--gold);
-            box-shadow: 0 0 0 4px rgba(233, 185, 60, 0.25);
-        }
+    .text-panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+      background: white;
+    }
 
-        /* Two columns: input | output */
-        .columns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
-        }
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 800;
+    }
 
-        .col {
-            display: flex;
-            flex-direction: column;
-        }
+    .panel-heading small {
+      color: var(--muted);
+      font-weight: 500;
+    }
 
-        textarea[readonly] {
-            background: #15462f;
-            border-style: dashed;
-            border-color: #2f9a63;
-        }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      border: 0;
+      outline: none;
+      padding: 18px;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--ink);
+      background: white;
+    }
 
-        button {
-            width: 100%;
-            margin-top: 16px;
-            padding: 15px;
-            border: none;
-            border-radius: 12px;
-            background: var(--green);
-            color: white;
-            font-family: var(--font);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-        }
+    textarea::placeholder { color: #a2adba; }
 
-        button:hover {
-            background: var(--green-dark);
-        }
+    textarea:focus { box-shadow: inset 0 0 0 2px #d9eee1; }
 
-        button:active {
-            transform: translateY(1px);
-        }
+    #resultText { background: #fbfdfb; }
 
-        button:disabled {
-            background: #8a94a4;
-            cursor: not-allowed;
-        }
+    .panel-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
 
-        .status {
-            margin: 16px 0 0;
-            min-height: 24px;
-            color: #b9c4d6;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+    .small-button {
+      border: 0;
+      background: transparent;
+      color: #536477;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
 
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            color: #8d9ab0;
-            font-size: 13px;
-        }
+    .small-button:hover { color: var(--green); }
 
-        @media (max-width: 760px) {
-            .columns {
-                grid-template-columns: 1fr;
-                gap: 6px;
-            }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
 
-            textarea {
-                min-height: 170px;
-            }
+    .primary-button, .secondary-button {
+      border-radius: 10px;
+      padding: 13px 25px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-            .direction-row {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
+    .primary-button {
+      background: var(--green);
+      border: 1px solid var(--green);
+      color: white;
+      min-width: 190px;
+    }
 
-            .panel {
-                padding: 18px;
-            }
-        }
+    .primary-button:hover { background: var(--green-dark); }
 
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                transition: none !important;
-            }
-        }
-    </style>
+    .primary-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .secondary-button {
+      background: white;
+      border: 1px solid var(--line);
+      color: #526174;
+    }
+
+    .secondary-button:hover { background: #f5f8fa; }
+
+    .status {
+      min-height: 24px;
+      text-align: center;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status.error { color: #c0392b; }
+    .status.success { color: var(--green-dark); }
+
+    .below {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .info-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 18px;
+    }
+
+    .info-card h2 {
+      font-size: 15px;
+      margin: 0 0 12px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font);
+      width: 100%;
+    }
+
+    .history-item:hover { border-color: #9bc9aa; }
+
+    .history-item strong {
+      display: block;
+      font-size: 12px;
+      color: var(--green-dark);
+      margin-bottom: 5px;
+    }
+
+    .history-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .feedback-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .feedback-row button {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .feedback-row button:hover { border-color: var(--green); }
+
+    footer {
+      text-align: center;
+      padding-top: 30px;
+      color: #8793a1;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 760px) {
+      .container { padding: 18px 13px 35px; }
+      header { padding-bottom: 20px; }
+      .header-tag { display: none; }
+      .hero { padding: 35px 5px 25px; }
+      .translator { padding: 15px; }
+      .workspace, .below { grid-template-columns: 1fr; }
+      textarea { min-height: 175px; }
+      .language-bar { grid-template-columns: 1fr 45px 1fr; gap: 6px; }
+      .language { padding: 11px 5px; font-size: 12px; }
+      .swap { width: 40px; height: 40px; }
+      .actions { flex-direction: column; }
+      .primary-button, .secondary-button { width: 100%; }
+    }
+  </style>
 </head>
 
 <body>
-<div class="container">
+  <div class="topline"></div>
 
+  <div class="container">
     <header>
-        <div class="flagbar" aria-hidden="true"><span></span><span></span><span></span></div>
-
-        <img
-            src="insa_logo.png"
-            alt="INSA logo"
-            class="logo"
-        >
-
-        <h1>አማርኛ <span class="arrows">⇄</span> Afaan Oromo</h1>
-
-        <p class="subtitle">
-            Bidirectional Neural Machine Translation<br>
-            Developed at <strong>Information Network Security Administration (INSA)</strong>
-        </p>
+      <div class="brand">
+        <img src="/insa_logo.png" alt="INSA logo" class="logo">
+        <div>
+          <div class="brand-name">INSA Translation</div>
+          <div class="brand-subtitle">Neural Machine Translation</div>
+        </div>
+      </div>
+      <div class="header-tag">BIDIRECTIONAL NMT</div>
     </header>
 
-    <main class="panel">
+    <section class="hero">
+      <div class="eyebrow">Language technology</div>
+      <h1>Amharic <span>↔</span> Afaan Oromo</h1>
+      <p>
+        Translate between Amharic and Afaan Oromo using our
+        bidirectional neural machine translation model.
+      </p>
+    </section>
 
-        <div class="direction-row">
-            <label for="direction">Translation Direction</label>
+    <main class="translator">
+      <div class="language-bar">
+        <div class="language" id="sourceLanguage">Amharic</div>
+        <button class="swap" id="swapButton" type="button"
+                aria-label="Switch translation direction" title="Switch languages">⇄</button>
+        <div class="language" id="targetLanguage">Afaan Oromo</div>
+      </div>
 
-            <div class="select-wrap">
-                <select id="direction" onchange="updateLabels()">
-                    <option value="am_to_om">Amharic → Afaan Oromo</option>
-                    <option value="om_to_am">Afaan Oromo → Amharic</option>
-                </select>
-            </div>
-        </div>
+      <div class="workspace">
+        <section class="text-panel">
+          <div class="panel-heading">
+            <span id="inputLabel">Amharic text</span>
+            <small id="inputCount">0 characters</small>
+          </div>
+          <textarea id="sourceText"
+            placeholder="Type or paste your Amharic text here..."
+            aria-label="Text to translate"></textarea>
+          <div class="panel-bottom">
+            <span>Source text</span>
+            <button class="small-button" id="clearButton" type="button">Clear</button>
+          </div>
+        </section>
 
-        <div class="columns">
+        <section class="text-panel">
+          <div class="panel-heading">
+            <span id="outputLabel">Afaan Oromo translation</span>
+            <small>Result</small>
+          </div>
+          <textarea id="resultText" readonly
+            placeholder="Your translation will appear here..."
+            aria-label="Translation result"></textarea>
+          <div class="panel-bottom">
+            <span>Translated text</span>
+            <button class="small-button" id="copyButton" type="button">Copy translation</button>
+          </div>
+        </section>
+      </div>
 
-            <section class="col">
-                <label for="sourceText" id="inputLabel">
-                    Enter Amharic Text
-                </label>
+      <div class="actions">
+        <button class="primary-button" id="translateButton" type="button">
+          Translate →
+        </button>
+        <button class="secondary-button" id="clearAllButton" type="button">
+          Clear all
+        </button>
+      </div>
 
-                <textarea
-                    id="sourceText"
-                    placeholder="Write or paste Amharic text here..."
-                ></textarea>
-
-                <button id="translateButton" onclick="translateText()">
-                    Translate
-                </button>
-            </section>
-
-            <section class="col">
-                <label for="resultText" id="outputLabel">
-                    Afaan Oromo Translation
-                </label>
-
-                <textarea
-                    id="resultText"
-                    placeholder="Translation will appear here..."
-                    readonly
-                ></textarea>
-
-                <p class="status" id="status" aria-live="polite"></p>
-            </section>
-
-        </div>
-
+      <p class="status" id="status" role="status" aria-live="polite"></p>
     </main>
 
-    <footer class="footer">
-        Bidirectional Amharic–Afaan Oromo Neural Machine Translation Project
+    <section class="below">
+      <div class="info-card">
+        <h2>Recent translation history</h2>
+        <div class="history-list" id="historyList">
+          <p class="empty">Loading translation history...</p>
+        </div>
+        <button class="small-button" id="refreshHistoryButton" type="button">
+          Refresh history
+        </button>
+      </div>
+
+      <div class="info-card">
+        <h2>Translation feedback</h2>
+        <p class="empty">
+          Your feedback helps us evaluate translation quality.
+          Feedback submission will be enabled when its API endpoint is connected.
+        </p>
+        <div class="feedback-row">
+          <button type="button" disabled title="Feedback endpoint not connected">👍 Good</button>
+          <button type="button" disabled title="Feedback endpoint not connected">👎 Needs improvement</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Bidirectional Amharic–Afaan Oromo Neural Machine Translation<br>
+      Developed at Information Network Security Administration (INSA)
     </footer>
+  </div>
 
-</div>
-
-<script>
+  <script>
+    // Empty string means the frontend and API are served by the same FastAPI server.
+    // For a separately deployed frontend, set this to your hosted API URL.
     const API_BASE_URL = "";
 
-    function updateLabels() {
-        const direction = document.getElementById("direction").value;
+    let direction = "am_to_om";
 
-        if (direction === "am_to_om") {
-            document.getElementById("inputLabel").textContent =
-                "Enter Amharic Text";
+    const sourceText = document.getElementById("sourceText");
+    const resultText = document.getElementById("resultText");
+    const statusElement = document.getElementById("status");
+    const translateButton = document.getElementById("translateButton");
 
-            document.getElementById("outputLabel").textContent =
-                "Afaan Oromo Translation";
-
-            document.getElementById("sourceText").placeholder =
-                "Write or paste Amharic text here...";
-        } else {
-            document.getElementById("inputLabel").textContent =
-                "Enter Afaan Oromo Text";
-
-            document.getElementById("outputLabel").textContent =
-                "Amharic Translation";
-
-            document.getElementById("sourceText").placeholder =
-                "Write or paste Afaan Oromo text here...";
-        }
-
-        document.getElementById("resultText").value = "";
-        document.getElementById("status").textContent = "";
+    function setStatus(message, type = "") {
+      statusElement.textContent = message;
+      statusElement.className = "status " + type;
     }
+
+    function updateDirection() {
+      const amharicFirst = direction === "am_to_om";
+
+      document.getElementById("sourceLanguage").textContent =
+        amharicFirst ? "Amharic" : "Afaan Oromo";
+
+      document.getElementById("targetLanguage").textContent =
+        amharicFirst ? "Afaan Oromo" : "Amharic";
+
+      document.getElementById("inputLabel").textContent =
+        amharicFirst ? "Amharic text" : "Afaan Oromo text";
+
+      document.getElementById("outputLabel").textContent =
+        amharicFirst ? "Afaan Oromo translation" : "Amharic translation";
+
+      sourceText.placeholder = amharicFirst
+        ? "Type or paste your Amharic text here..."
+        : "Type or paste your Afaan Oromo text here...";
+
+      resultText.value = "";
+      setStatus("");
+    }
+
+    document.getElementById("swapButton").addEventListener("click", () => {
+      direction = direction === "am_to_om" ? "om_to_am" : "am_to_om";
+      updateDirection();
+    });
+
+    sourceText.addEventListener("input", () => {
+      document.getElementById("inputCount").textContent =
+        sourceText.value.length + " characters";
+    });
 
     async function translateText() {
-        const text = document.getElementById("sourceText").value.trim();
-        const direction = document.getElementById("direction").value;
-        const button = document.getElementById("translateButton");
-        const status = document.getElementById("status");
-        const result = document.getElementById("resultText");
+      const text = sourceText.value.trim();
 
-        if (!text) {
-            status.textContent = "Please enter text to translate.";
-            return;
+      if (!text) {
+        setStatus("Please enter text to translate.", "error");
+        sourceText.focus();
+        return;
+      }
+
+      translateButton.disabled = true;
+      translateButton.textContent = "Translating...";
+      resultText.value = "";
+      setStatus("Translating with the INSA neural translation model...");
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/translate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, direction })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Translation request failed.");
         }
 
-        button.disabled = true;
-        button.textContent = "Translating...";
-        status.textContent = "Sending request to the translation API...";
-        result.value = "";
+        resultText.value = data.translation || "";
 
-        try {
-            const response = await fetch(
-                `${API_BASE_URL}/translate`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        text: text,
-                        direction: direction
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || "Translation request failed.");
-            }
-
-            result.value = data.translation;
-            status.textContent = "Translation completed.";
-
-        } catch (error) {
-            status.textContent = "Error: " + error.message;
-
-        } finally {
-            button.disabled = false;
-            button.textContent = "Translate";
+        if (data.history_saved) {
+          setStatus("Translation completed and saved to PostgreSQL.", "success");
+        } else {
+          setStatus("Translation completed, but history could not be saved.", "error");
         }
+
+        loadHistory();
+      } catch (error) {
+        setStatus("Error: " + error.message, "error");
+      } finally {
+        translateButton.disabled = false;
+        translateButton.textContent = "Translate →";
+      }
     }
-</script>
 
+    translateButton.addEventListener("click", translateText);
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+      sourceText.value = "";
+      document.getElementById("inputCount").textContent = "0 characters";
+      sourceText.focus();
+    });
+
+    document.getElementById("clearAllButton").addEventListener("click", () => {
+      sourceText.value = "";
+      resultText.value = "";
+      document.getElementById("inputCount").textContent = "0 characters";
+      setStatus("");
+      sourceText.focus();
+    });
+
+    document.getElementById("copyButton").addEventListener("click", async () => {
+      if (!resultText.value) {
+        setStatus("There is no translation to copy.", "error");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(resultText.value);
+        setStatus("Translation copied.", "success");
+      } catch {
+        resultText.select();
+        document.execCommand("copy");
+        setStatus("Translation copied.", "success");
+      }
+    });
+
+    async function loadHistory() {
+      const historyList = document.getElementById("historyList");
+      historyList.innerHTML = '<p class="empty">Loading history...</p>';
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/history?limit=10`);
+
+        if (!response.ok) {
+          throw new Error("History endpoint is not available.");
+        }
+
+        const data = await response.json();
+        const items = data.items || [];
+
+        if (!items.length) {
+          historyList.innerHTML =
+            '<p class="empty">No saved translations yet.</p>';
+          return;
+        }
+
+        historyList.innerHTML = "";
+
+        items.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "history-item";
+
+          const directionName = item.direction === "am_to_om"
+            ? "Amharic → Afaan Oromo"
+            : "Afaan Oromo → Amharic";
+
+          const heading = document.createElement("strong");
+          heading.textContent = directionName;
+
+          const preview = document.createElement("span");
+          preview.textContent = item.source_text || "";
+
+          button.append(heading, preview);
+
+          button.addEventListener("click", () => {
+            direction = item.direction;
+            updateDirection();
+            sourceText.value = item.source_text || "";
+            resultText.value = item.translated_text || "";
+            document.getElementById("inputCount").textContent =
+              sourceText.value.length + " characters";
+            setStatus("Previous translation loaded.", "success");
+          });
+
+          historyList.appendChild(button);
+        });
+      } catch (error) {
+        historyList.innerHTML =
+          '<p class="empty">Translation history is temporarily unavailable.</p>';
+      }
+    }
+
+    document.getElementById("refreshHistoryButton")
+      .addEventListener("click", loadHistory);
+
+    updateDirection();
+    loadHistory();
+  </script>
 </body>
 </html>
