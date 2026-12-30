@@ -563,19 +563,40 @@
       setStatus("");
     });
 
-    function translateText() {
-      if (!sourceText.value.trim()) {
+    async function translateText() {
+      const text = sourceText.value.trim();
+
+      if (!text) {
         setStatus("Please enter text to translate.", "error");
         sourceText.focus();
         return;
       }
 
+      translateButton.disabled = true;
       resultText.value = "";
+      setStatus("Translating...");
 
-      setStatus(
-        "The translation engine is not connected. This frontend is currently running in interface-only mode.",
-        "error"
-      );
+      try {
+        const response = await fetch("/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, direction })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Translation failed.");
+        }
+
+        resultText.value = data.translation;
+        setStatus("Translation completed.", "success");
+
+      } catch (error) {
+        setStatus(error.message || "Translation failed.", "error");
+      } finally {
+        translateButton.disabled = false;
+      }
     }
 
     translateButton.addEventListener("click", translateText);
@@ -633,3 +654,5 @@
 
 </body>
 </html>
+
+

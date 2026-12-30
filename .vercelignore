@@ -1,0 +1,8 @@
+/venv/
+/.venv/
+/checkpoints/
+/data/
+/.git/
+__pycache__/
+/requirements.txt
+/api/requirements.txt

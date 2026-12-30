@@ -1,122 +1,66 @@
-﻿
 from __future__ import annotations
 
-import logging
+import os
+if os.name != "nt":
+    os.environ.setdefault("HF_HOME", "/tmp/hf")
 from contextlib import asynccontextmanager
-from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, field_validator
-from sqlalchemy.orm import Session
+from pathlib import Path
+from fastapi.middleware.cors import CORSMiddleware
+from huggingface_hub import hf_hub_download
+from pydantic import BaseModel, Field, field_validator
 
-from api.database import get_db
-from api.crud import save_translation, get_translation_history
 from api.model_service import TranslationError, TranslationService
 
 
-# ============================================================
-# 1. LOGGING
-# ============================================================
-
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-
-# ============================================================
-# 2. PROJECT PATHS
-# ============================================================
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-FRONTEND_DIR = Path(__file__).parent / "frontend"
-
-CHECKPOINT_PATH = (
-    PROJECT_ROOT
-    / "checkpoints"
-    / "bidirectional"
-    / "best_transformer.pt"
-)
-
-SP_MODEL_PATH = (
-    PROJECT_ROOT
-    / "tokenizer"
-    / "bidirectional_sp.model"
-)
+HF_REPO_ID = "Hunde123INSA/bidirectional-amharic-afaan-oromo"
 
 SERVICE: TranslationService | None = None
 
 
-# ============================================================
-# 3. REQUEST AND RESPONSE MODELS
-# ============================================================
-
-class TranslateRequest(BaseModel):
-    text: str
-    direction: Literal["am_to_om", "om_to_am"]
-
-    @field_validator("text")
-    @classmethod
-    def text_must_not_be_blank(cls, value: str) -> str:
-        if not value or not value.strip():
-            raise ValueError("Text field must not be empty.")
-        return value.strip()
-
-
-class TranslateResponse(BaseModel):
-    source_text: str
-    translation: str
-    direction: Literal["am_to_om", "om_to_am"]
-    translation_id: int | None = None
-    history_saved: bool
-
-
-# ============================================================
-# 4. LOAD AND CLOSE TRANSLATION SERVICE
-# ============================================================
-
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> Any:
+async def lifespan(app: FastAPI):
     global SERVICE
 
-    try:
-        SERVICE = TranslationService(
-            checkpoint_path=CHECKPOINT_PATH,
-            sp_model_path=SP_MODEL_PATH,
-            device="auto",
-        )
+    print("Downloading trained model files from Hugging Face...")
 
-        logger.info("Bidirectional translation service loaded.")
+    checkpoint_path = hf_hub_download(
+        repo_id=HF_REPO_ID,
+        filename="checkpoints/inference_transformer.pt",
+        repo_type="model",
+    )
 
-    except Exception:
-        logger.exception("Could not load translation service.")
-        SERVICE = None
+    tokenizer_path = hf_hub_download(
+        repo_id=HF_REPO_ID,
+        filename="tokenizer/bidirectional_sp.model",
+        repo_type="model",
+    )
+
+    print("Loading bidirectional Transformer...")
+
+    SERVICE = TranslationService(
+        checkpoint_path=checkpoint_path,
+        sp_model_path=tokenizer_path,
+        device=os.getenv("MODEL_DEVICE", "cpu"),
+    )
+
+    print("Translation API is ready.")
 
     yield
 
     SERVICE = None
-    logger.info("Translation service stopped.")
 
-
-# ============================================================
-# 5. CREATE FASTAPI APPLICATION
-# ============================================================
 
 app = FastAPI(
-    title="Bidirectional Amharic-Afaan Oromo Translation API",
-    description=(
-        "Translate between Amharic and Afaan Oromo "
-        "using a shared Encoder-Decoder Transformer."
-    ),
+    title="INSA Amharic-Afaan Oromo Translation API",
+    description="Bidirectional Transformer translation service.",
     version="1.0.0",
     lifespan=lifespan,
 )
 
-
-# ============================================================
-# 6. CORS CONFIGURATION
-# ============================================================
 
 app.add_middleware(
     CORSMiddleware,
@@ -124,162 +68,84 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:5173",
         "https://bidirectional-amharic-afaan-oromo-f.vercel.app",
+        "https://amharic2afaan-oromo-nmt-frontend.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["*"],
 )
 
 
-# ============================================================
-# 7. FRONTEND HOME PAGE
-# ============================================================
+class TranslateRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=10000)
+    direction: Literal["am_to_om", "om_to_am"]
+
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Input text cannot be empty.")
+
+        return value
+
+
+class TranslateResponse(BaseModel):
+    source_text: str
+    translation: str
+    direction: str
+
 
 @app.get("/", include_in_schema=False)
-async def home() -> FileResponse:
-    index_file = FRONTEND_DIR / "index.html"
+def root():
+    frontend_path = Path(__file__).resolve().parent / "frontend" / "index.html"
+    return FileResponse(frontend_path, media_type="text/html")
 
-    if not index_file.is_file():
-        raise HTTPException(
-            status_code=404,
-            detail="Frontend index.html not found.",
-        )
-
-    return FileResponse(index_file)
-
-
-# ============================================================
-# 8. SERVE INSA LOGO
-# ============================================================
-
-@app.get("/insa_logo.png", include_in_schema=False)
-async def insa_logo() -> FileResponse:
-    logo_file = FRONTEND_DIR / "insa_logo.png"
-
-    if not logo_file.is_file():
-        raise HTTPException(
-            status_code=404,
-            detail="INSA logo file not found.",
-        )
-
-    return FileResponse(
-        logo_file,
-        media_type="image/png",
-    )
-
-
-# ============================================================
-# 9. HEALTH CHECK
-# ============================================================
 
 @app.get("/health")
-def health_check() -> dict[str, bool]:
+def health():
     return {
-        "status": True,
+        "status": "healthy",
         "model_loaded": SERVICE is not None,
     }
 
 
-# ============================================================
-# 10. BIDIRECTIONAL TRANSLATION
-# ============================================================
-
-@app.post(
-    "/translate",
-    response_model=TranslateResponse,
-)
-def translate(
-    request: TranslateRequest,
-    db: Session = Depends(get_db),
-) -> TranslateResponse:
+@app.post("/translate", response_model=TranslateResponse)
+def translate_text(request: TranslateRequest):
 
     if SERVICE is None:
         raise HTTPException(
             status_code=503,
-            detail="Translation service is not ready. Check server logs.",
+            detail="Translation model is not available.",
         )
 
-    # Run the existing trained Transformer.
     try:
-        translated_text = SERVICE.translate(
+        result = SERVICE.translate(
             text=request.text,
             direction=request.direction,
         )
 
-    except TranslationError as exc:
+        return TranslateResponse(
+            source_text=request.text,
+            translation=result,
+            direction=request.direction,
+        )
+
+    except TranslationError as error:
         raise HTTPException(
             status_code=400,
-            detail=str(exc),
-        ) from exc
+            detail=str(error),
+        ) from error
 
-    except Exception as exc:
-        logger.exception("Unexpected translation error.")
+    except Exception as error:
+        print(f"Translation error: {error}")
+
         raise HTTPException(
             status_code=500,
-            detail="An internal translation error occurred.",
-        ) from exc
+            detail="Translation failed.",
+        ) from error
 
-    # Save the translation in PostgreSQL.
-    translation_id: int | None = None
-    history_saved = False
-
-    try:
-        record = save_translation(
-            db=db,
-            source_text=request.text,
-            translated_text=translated_text,
-            direction=request.direction,
-            model_version_id=None,
-            user_id=None,
-        )
-
-        translation_id = record.id
-        history_saved = True
-
-    except Exception:
-        logger.exception(
-            "Translation succeeded, but saving history failed."
-        )
-
-    return TranslateResponse(
-        source_text=request.text,
-        translation=translated_text,
-        direction=request.direction,
-        translation_id=translation_id,
-        history_saved=history_saved,
-    )
-
-
-# ============================================================
-# 11. TRANSLATION HISTORY FROM POSTGRESQL
-# ============================================================
-
-@app.get("/history")
-def translation_history(
-    limit: int = Query(default=10, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-) -> dict[str, Any]:
-    """
-    Public history is temporarily disabled.
-    Authentication and user-specific history will be added later.
-    """
-    return {
-        "items": [],
-        "limit": limit,
-        "offset": offset,
-        "total": 0,
-    }
-
-# ============================================================
-# 12. RUN APPLICATION
-# ============================================================
-
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(
-        "api.main:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=False,
-    )
+@app.get("/insa_logo.png", include_in_schema=False)
+def logo():
+    return FileResponse(Path(__file__).resolve().parent / "frontend" / "insa_logo.png")
