@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f9fc">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <title>INSA | Amharic ↔ Afaan Oromo Translator</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -486,10 +487,6 @@
   </div>
 
   <script>
-    // Empty string means the frontend and API are served by the same FastAPI server.
-    // For a separately deployed frontend, set this to your hosted API URL.
-    const API_BASE_URL = "";
-
     let direction = "am_to_om";
 
     const sourceText = document.getElementById("sourceText");
@@ -535,55 +532,32 @@
         sourceText.value.length + " characters";
     });
 
-    async function translateText() {
-      const text = sourceText.value.trim();
-
-      if (!text) {
+    function translateText() {
+      if (!sourceText.value.trim()) {
         setStatus("Please enter text to translate.", "error");
         sourceText.focus();
         return;
       }
 
-      translateButton.disabled = true;
-      translateButton.textContent = "Translating...";
       resultText.value = "";
-      setStatus("Translating with the INSA neural translation model...");
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/translate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, direction })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.detail || "Translation request failed.");
-        }
-
-        resultText.value = data.translation || "";
-
-        if (data.history_saved) {
-          setStatus("Translation completed and saved to PostgreSQL.", "success");
-        } else {
-          setStatus("Translation completed, but history could not be saved.", "error");
-        }
-
-        loadHistory();
-      } catch (error) {
-        setStatus("Error: " + error.message, "error");
-      } finally {
-        translateButton.disabled = false;
-        translateButton.textContent = "Translate →";
-      }
+      setStatus(
+        "The translation service is temporarily unavailable. Connect the INSA translation API to translate text.",
+        "error"
+      );
     }
 
     translateButton.addEventListener("click", translateText);
 
+    sourceText.addEventListener("keydown", event => {
+      if (event.ctrlKey && event.key === "Enter") {
+        translateText();
+      }
+    });
+
     document.getElementById("clearButton").addEventListener("click", () => {
       sourceText.value = "";
       document.getElementById("inputCount").textContent = "0 characters";
+      setStatus("");
       sourceText.focus();
     });
 
@@ -611,61 +585,9 @@
       }
     });
 
-    async function loadHistory() {
-      const historyList = document.getElementById("historyList");
-      historyList.innerHTML = '<p class="empty">Loading history...</p>';
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/history?limit=10`);
-
-        if (!response.ok) {
-          throw new Error("History endpoint is not available.");
-        }
-
-        const data = await response.json();
-        const items = data.items || [];
-
-        if (!items.length) {
-          historyList.innerHTML =
-            '<p class="empty">No saved translations yet.</p>';
-          return;
-        }
-
-        historyList.innerHTML = "";
-
-        items.forEach(item => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "history-item";
-
-          const directionName = item.direction === "am_to_om"
-            ? "Amharic → Afaan Oromo"
-            : "Afaan Oromo → Amharic";
-
-          const heading = document.createElement("strong");
-          heading.textContent = directionName;
-
-          const preview = document.createElement("span");
-          preview.textContent = item.source_text || "";
-
-          button.append(heading, preview);
-
-          button.addEventListener("click", () => {
-            direction = item.direction;
-            updateDirection();
-            sourceText.value = item.source_text || "";
-            resultText.value = item.translated_text || "";
-            document.getElementById("inputCount").textContent =
-              sourceText.value.length + " characters";
-            setStatus("Previous translation loaded.", "success");
-          });
-
-          historyList.appendChild(button);
-        });
-      } catch (error) {
-        historyList.innerHTML =
-          '<p class="empty">Translation history is temporarily unavailable.</p>';
-      }
+    function loadHistory() {
+      document.getElementById("historyList").innerHTML =
+        '<p class="empty">Translation history will be available when the backend and database are connected.</p>';
     }
 
     document.getElementById("refreshHistoryButton")
@@ -673,6 +595,6 @@
 
     updateDirection();
     loadHistory();
-  </script>
+</script>
 </body>
 </html>
